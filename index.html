@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Norixx Editor</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b12;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ height:65px;background:#111522;
+ border-bottom:1px solid #252b3b;
+ display:flex;align-items:center;
+ justify-content:space-between;padding:0 22px;
+}
+.logo{font-size:23px;font-weight:bold;letter-spacing:2px}
+.logo span{color:#8b6cff}
+main{display:flex;min-height:calc(100vh - 65px)}
+aside{
+ width:205px;background:#101421;
+ padding:22px 12px;border-right:1px solid #252b3b;
+}
+.menu{
+ padding:13px;margin:6px 0;border-radius:9px;
+ cursor:pointer;color:#aab1c5;
+}
+.menu.active,.menu:hover{
+ background:#242039;color:white;
+}
+.content{padding:25px;flex:1;min-width:0}
+h1{font-size:27px;margin:0 0 8px}
+.sub{color:#929bb0;margin-bottom:25px}
+.grid{
+ display:grid;grid-template-columns:1.5fr 1fr;
+ gap:18px;
+}
+.panel{
+ background:#121827;border:1px solid #283044;
+ border-radius:13px;padding:18px;margin-bottom:18px;
+}
+.panel h2{font-size:17px;margin:0 0 15px}
+.preview{
+ background:#050609;border-radius:10px;
+ height:260px;display:flex;
+ align-items:center;justify-content:center;
+ overflow:hidden;
+}
+video{width:100%;height:100%;object-fit:contain}
+.placeholder{text-align:center;color:#8d96aa}
+button,.upload{
+ background:#7656e8;color:white;border:0;
+ padding:11px 15px;border-radius:8px;
+ cursor:pointer;font-weight:bold;
+}
+button:hover,.upload:hover{background:#9279ff}
+.secondary{background:#252d40}
+input[type=text]{
+ width:100%;padding:12px;
+ border-radius:8px;border:1px solid #30394f;
+ background:#0b101c;color:white;
+ margin-bottom:12px;
+}
+.song{
+ background:#1b2334;padding:12px;
+ border-radius:8px;margin:8px 0;
+ display:flex;align-items:center;
+ justify-content:space-between;gap:8px;
+}
+.song small{color:#9ba5ba}
+.timeline{
+ height:100px;background:#0b101b;
+ border:1px dashed #3b4660;
+ border-radius:9px;padding:15px;
+ color:#8d96aa;
+}
+#musicPlayer{width:100%;margin-top:12px}
+.hidden{display:none}
+footer{color:#69748c;text-align:center;padding:20px;font-size:12px}
+@media(max-width:750px){
+ aside{width:65px;padding:12px 5px}
+ .menu{font-size:0;text-align:center}
+ .menu span{font-size:19px}
+ .grid{grid-template-columns:1fr}
+ .content{padding:15px}
+ .preview{height:220px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">NOR<span>ixx</span> EDITOR</div>
+ <div style="color:#aab1c5;font-size:13px">STUDIO 1.0</div>
+</header>
+
+<main>
+<aside>
+ <div class="menu active" onclick="showPage('home',this)"><span>⌂</span> Dashboard</div>
+ <div class="menu" onclick="showPage('video',this)"><span>🎬</span> Video Editor</div>
+ <div class="menu" onclick="showPage('music',this)"><span>♫</span> Music Library</div>
+ <div class="menu" onclick="showPage('effects',this)"><span>✦</span> Effects</div>
+ <div class="menu" onclick="showPage('projects',this)"><span>▣</span> Projects</div>
+</aside>
+
+<section class="content">
+
+<div id="home">
+ <h1>Willkommen bei Norixx.</h1>
+ <div class="sub">Dein eigener Arbeitsplatz für professionelle Edits.</div>
+ <div class="grid">
+  <div class="panel">
+   <h2>🎬 Video Editor</h2>
+   <div class="preview">
+    <div class="placeholder">Deine Videovorschau erscheint hier</div>
+   </div>
+   <br>
+   <button onclick="showPage('video')">Editor öffnen →</button>
+  </div>
+  <div class="panel">
+   <h2>♫ Music Library</h2>
+   <p style="color:#9ba5ba">Füge Songs hinzu und verwende sie für deine Edits.</p>
+   <button onclick="showPage('music')">Musik öffnen →</button>
+  </div>
+ </div>
+</div>
+
+<div id="video" class="hidden">
+ <h1>Video Editor</h1>
+ <div class="sub">Importiere dein Material und starte deinen Edit.</div>
+ <div class="panel">
+  <h2>Videovorschau</h2>
+  <div class="preview">
+   <video id="videoPreview" controls class="hidden"></video>
+   <div id="videoPlaceholder" class="placeholder">
+    <div style="font-size:40px">▶</div>
+    Noch kein Video geladen
+   </div>
+  </div>
+  <br>
+  <label class="upload">
+   + Video importieren
+   <input type="file" accept="video/*" hidden onchange="loadVideo(event)">
+  </label>
+ </div>
+ <div class="panel">
+  <h2>Deine Timeline</h2>
+  <div class="timeline" id="timeline">
+   Importiere ein Video, um loszulegen.
+  </div>
+ </div>
+</div>
+
+<div id="music" class="hidden">
+ <h1>Music Library</h1>
+ <div class="sub">Dein persönliches Musikarchiv.</div>
+ <div class="panel">
+  <h2>Song suchen</h2>
+  <input type="text" id="search" placeholder="Songtitel oder Künstler suchen..." oninput="renderSongs()">
+  <label class="upload">
+   + Musikdatei hinzufügen
+   <input type="file" accept="audio/*" hidden multiple onchange="addSongs(event)">
+  </label>
+  <div id="songList" style="margin-top:20px">
+   <p style="color:#929bb0">Noch keine Songs vorhanden.</p>
+  </div>
+  <audio id="musicPlayer" controls class="hidden"></audio>
+ </div>
+</div>
+
+<div id="effects" class="hidden">
+ <h1>Effects</h1>
+ <div class="sub">Deine Effekte für besondere Edits.</div>
+ <div class="grid">
+  <div class="panel">⚡ Zoom</div>
+  <div class="panel">📳 Shake</div>
+  <div class="panel">✨ Flash</div>
+  <div class="panel">🐢 Slow Motion</div>
+  <div class="panel">🌑 Darken</div>
+  <div class="panel">🔍 Blur</div>
+ </div>
+ <p style="color:#929bb0">Weitere Effektfunktionen kommen in den nächsten Versionen.</p>
+</div>
+
+<div id="projects" class="hidden">
+ <h1>My Projects</h1>
+ <div class="sub">Deine zukünftigen Edit-Projekte.</div>
+ <div class="panel">
+  <h2>Meine Projekte</h2>
+  <p style="color:#929bb0">Hier werden wir später deine Projekte verwalten.</p>
+ </div>
+</div>
+
+</section>
+</main>
+
+<footer>NORixx EDITOR · CREATED FOR NORIXX</footer>
+
+<script>
+let songs=[];
+
+function showPage(page,element){
+ document.querySelectorAll('.content > div').forEach(
+  el=>el.classList.add('hidden')
+ );
+ document.getElementById(page).classList.remove('hidden');
+ document.querySelectorAll('.menu').forEach(
+  el=>el.classList.remove('active')
+ );
+ if(element)element.classList.add('active');
+}
+
+function loadVideo(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const video=document.getElementById('videoPreview');
+ video.src=URL.createObjectURL(file);
+ video.classList.remove('hidden');
+ document.getElementById('videoPlaceholder').classList.add('hidden');
+ document.getElementById('timeline').textContent=
+  '🎬 '+file.name;
+}
+
+function addSongs(event){
+ Array.from(event.target.files).forEach(file=>{
+  songs.push({
+   name:file.name,
+   url:URL.createObjectURL(file)
+  });
+ });
+ renderSongs();
+ event.target.value='';
+}
+
+function renderSongs(){
+ const query=document.getElementById('search').value.toLowerCase();
+ const list=document.getElementById('songList');
+ const filtered=songs.filter(song=>song.name.toLowerCase().includes(query));
+
+ if(!filtered.length){
+  list.innerHTML='<p style="color:#929bb0">Keine Songs gefunden.</p>';
+  return;
+ }
+
+ list.innerHTML='';
+ filtered.forEach(song=>{
+  const item=document.createElement('div');
+  item.className='song';
+  const info=document.createElement('div');
+  const name=document.createElement('strong');
+  name.textContent=song.name;
+  info.appendChild(name);
+  const play=document.createElement('button');
+  play.textContent='▶ Anhören';
+  play.onclick=()=>{
+   const player=document.getElementById('musicPlayer');
+   player.src=song.url;
+   player.classList.remove('hidden');
+   player.play();
+  };
+  item.appendChild(info);
+  item.appendChild(play);
+  list.appendChild(item);
+ });
+}
+</script>
+</body>
+</html>
